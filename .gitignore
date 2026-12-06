@@ -1,4 +1,6 @@
 codexion
+*.json
+*.cache
 
 # Prerequisites
 *.d

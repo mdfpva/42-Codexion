@@ -1,4 +1,4 @@
-odexion — The Incremental Build Guide
+Codexion — The Incremental Build Guide
 
 > **How this guide works.** Nothing is shown finished. Every file — the
 > header included — grows one piece at a time, and each piece appears at
@@ -83,11 +83,11 @@ compiled and Norminette-checked in seconds.
 /* codexion.c */
 #include "codexion.h"
 
-int	main(int ac, char **av)
+int main(int ac, char **av)
 {
-	(void)ac;
-	(void)av;
-	return (0);
+ (void)ac;
+ (void)av;
+ return (0);
 }
 ```
 
@@ -103,16 +103,16 @@ CFLAGS = -Wall -Wextra -Werror -pthread
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $^
+ $(CC) $(CFLAGS) -o $@ $^
 
 %.o: %.c $(HDRS)
-	$(CC) $(CFLAGS) -c $< -o $@
+ $(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJS)
+ rm -f $(OBJS)
 
 fclean: clean
-	rm -f $(NAME)
+ rm -f $(NAME)
 
 re: fclean all
 
@@ -150,7 +150,7 @@ unresolved references. **Linking** joins the `.o` files and resolves
 those references. Errors from the two stages read differently:
 
 | stage | example message | meaning |
-|---|---|---|
+| --- | --- | --- |
 | compile | `unknown type name 't_heap'` | this file never saw the type |
 | compile | `implicit declaration of 'heap_init'` | this file never saw the prototype |
 | link | `undefined reference to 'pair_wake'` | prototype exists, body does not |
@@ -232,10 +232,10 @@ made the request, and the two values the two policies order by.
 ```c
 typedef struct s_request
 {
-	int		coder_id;
-	long	deadline;
-	long	seq;
-}	t_request;
+ int  coder_id;
+ long deadline;
+ long seq;
+} t_request;
 ```
 
 **RESULT**
@@ -253,10 +253,10 @@ typedef struct s_request
 
 typedef struct s_request
 {
-	int		coder_id;
-	long	deadline;
-	long	seq;
-}	t_request;
+ int  coder_id;
+ long deadline;
+ long seq;
+} t_request;
 
 #endif
 ```
@@ -281,11 +281,11 @@ before the problem exists.
 ```c
 typedef struct s_heap
 {
-	t_request	**items;
-	int			size;
-	int			capacity;
-	int			policy;
-}	t_heap;
+ t_request **items;
+ int   size;
+ int   capacity;
+ int   policy;
+} t_heap;
 ```
 
 **RESULT** — appended directly below `t_request`.
@@ -327,23 +327,23 @@ Also add the policy constants, just below the includes:
 **ADD**
 
 ```c
-int	heap_init(t_heap *h, int capacity, int policy)
+int heap_init(t_heap *h, int capacity, int policy)
 {
-	h->items = malloc(sizeof(t_request *) * capacity);
-	if (!h->items)
-		return (0);
-	h->size = 0;
-	h->capacity = capacity;
-	h->policy = policy;
-	return (1);
+ h->items = malloc(sizeof(t_request *) * capacity);
+ if (!h->items)
+  return (0);
+ h->size = 0;
+ h->capacity = capacity;
+ h->policy = policy;
+ return (1);
 }
 
-void	heap_destroy(t_heap *h)
+void heap_destroy(t_heap *h)
 {
-	free(h->items);
-	h->items = NULL;
-	h->size = 0;
-	h->capacity = 0;
+ free(h->items);
+ h->items = NULL;
+ h->size = 0;
+ h->capacity = 0;
 }
 ```
 
@@ -368,15 +368,15 @@ hang if `heap_push` ever returned 0.
 **ADD**
 
 ```c
-int	heap_less(t_request *a, t_request *b, int policy)
+int heap_less(t_request *a, t_request *b, int policy)
 {
-	if (policy == FIFO)
-		return (a->seq < b->seq);
-	if (a->deadline != b->deadline)
-		return (a->deadline < b->deadline);
-	if (a->seq != b->seq)
-		return (a->seq < b->seq);
-	return (a->coder_id < b->coder_id);
+ if (policy == FIFO)
+  return (a->seq < b->seq);
+ if (a->deadline != b->deadline)
+  return (a->deadline < b->deadline);
+ if (a->seq != b->seq)
+  return (a->seq < b->seq);
+ return (a->coder_id < b->coder_id);
 }
 ```
 
@@ -420,7 +420,7 @@ makes removal `O(log n)` and self-locating.
 **ADD** — to `t_request` in the header:
 
 ```c
-	int		idx;
+ int  idx;
 ```
 
 **RESULT** — the request now knows where it lives:
@@ -428,32 +428,32 @@ makes removal `O(log n)` and self-locating.
 ```c
 typedef struct s_request
 {
-	int		coder_id;
-	long	deadline;
-	long	seq;
-	int		idx;
-}	t_request;
+ int  coder_id;
+ long deadline;
+ long seq;
+ int  idx;
+} t_request;
 ```
 
 **ADD** — to `heap.c`:
 
 ```c
-void	heap_swap(t_heap *h, int i, int j)
+void heap_swap(t_heap *h, int i, int j)
 {
-	t_request	*tmp;
+ t_request *tmp;
 
-	tmp = h->items[i];
-	h->items[i] = h->items[j];
-	h->items[j] = tmp;
-	h->items[i]->idx = i;
-	h->items[j]->idx = j;
+ tmp = h->items[i];
+ h->items[i] = h->items[j];
+ h->items[j] = tmp;
+ h->items[i]->idx = i;
+ h->items[j]->idx = j;
 }
 
-t_request	*heap_peek(t_heap *h)
+t_request *heap_peek(t_heap *h)
 {
-	if (h->size == 0)
-		return (NULL);
-	return (h->items[0]);
+ if (h->size == 0)
+  return (NULL);
+ return (h->items[0]);
 }
 ```
 
@@ -492,40 +492,40 @@ by construction: it is impossible to swap without fixing the indices.
 **ADD**
 
 ```c
-void	heap_up(t_heap *h, int i)
+void heap_up(t_heap *h, int i)
 {
-	int	parent;
+ int parent;
 
-	while (i > 0)
-	{
-		parent = (i - 1) / 2;
-		if (!heap_less(h->items[i], h->items[parent], h->policy))
-			return ;
-		heap_swap(h, i, parent);
-		i = parent;
-	}
+ while (i > 0)
+ {
+  parent = (i - 1) / 2;
+  if (!heap_less(h->items[i], h->items[parent], h->policy))
+   return ;
+  heap_swap(h, i, parent);
+  i = parent;
+ }
 }
 
-void	heap_down(t_heap *h, int i)
+void heap_down(t_heap *h, int i)
 {
-	int	best;
-	int	c;
+ int best;
+ int c;
 
-	best = i;
-	c = 2 * i + 1;
-	while (c < h->size)
-	{
-		if (heap_less(h->items[c], h->items[best], h->policy))
-			best = c;
-		c++;
-		if (c < h->size && heap_less(h->items[c], h->items[best], h->policy))
-			best = c;
-		if (best == i)
-			return ;
-		heap_swap(h, i, best);
-		i = best;
-		c = 2 * i + 1;
-	}
+ best = i;
+ c = 2 * i + 1;
+ while (c < h->size)
+ {
+  if (heap_less(h->items[c], h->items[best], h->policy))
+   best = c;
+  c++;
+  if (c < h->size && heap_less(h->items[c], h->items[best], h->policy))
+   best = c;
+  if (best == i)
+   return ;
+  heap_swap(h, i, best);
+  i = best;
+  c = 2 * i + 1;
+ }
 }
 ```
 
@@ -548,33 +548,33 @@ prefer, name them `left` and `right` and spend the extra variable.
 **ADD**
 
 ```c
-int	heap_push(t_heap *h, t_request *r)
+int heap_push(t_heap *h, t_request *r)
 {
-	if (h->size >= h->capacity)
-		return (0);
-	h->items[h->size] = r;
-	r->idx = h->size;
-	h->size++;
-	heap_up(h, h->size - 1);
-	return (1);
+ if (h->size >= h->capacity)
+  return (0);
+ h->items[h->size] = r;
+ r->idx = h->size;
+ h->size++;
+ heap_up(h, h->size - 1);
+ return (1);
 }
 
-t_request	*heap_pop(t_heap *h)
+t_request *heap_pop(t_heap *h)
 {
-	t_request	*top;
+ t_request *top;
 
-	if (h->size == 0)
-		return (NULL);
-	top = h->items[0];
-	h->size--;
-	if (h->size > 0)
-	{
-		h->items[0] = h->items[h->size];
-		h->items[0]->idx = 0;
-		heap_down(h, 0);
-	}
-	top->idx = -1;
-	return (top);
+ if (h->size == 0)
+  return (NULL);
+ top = h->items[0];
+ h->size--;
+ if (h->size > 0)
+ {
+  h->items[0] = h->items[h->size];
+  h->items[0]->idx = 0;
+  heap_down(h, 0);
+ }
+ top->idx = -1;
+ return (top);
 }
 ```
 
@@ -594,22 +594,22 @@ that sentinel as a guard against double removal.
 **ADD** — the operation textbook heaps omit, and the reason `idx` exists:
 
 ```c
-void	heap_remove(t_heap *h, t_request *r)
+void heap_remove(t_heap *h, t_request *r)
 {
-	int	i;
+ int i;
 
-	i = r->idx;
-	if (i < 0 || i >= h->size || h->items[i] != r)
-		return ;
-	h->size--;
-	if (i != h->size)
-	{
-		h->items[i] = h->items[h->size];
-		h->items[i]->idx = i;
-		heap_up(h, i);
-		heap_down(h, i);
-	}
-	r->idx = -1;
+ i = r->idx;
+ if (i < 0 || i >= h->size || h->items[i] != r)
+  return ;
+ h->size--;
+ if (i != h->size)
+ {
+  h->items[i] = h->items[h->size];
+  h->items[i]->idx = i;
+  heap_up(h, i);
+  heap_down(h, i);
+ }
+ r->idx = -1;
 }
 ```
 
@@ -636,31 +636,31 @@ shape of tree.
 **ADD** — a throwaway `main` in a scratch file:
 
 ```c
-int	main(void)
+int main(void)
 {
-	t_heap		h;
-	t_request	r[6];
-	t_request	*p;
-	long		d[6];
-	int			i;
+ t_heap  h;
+ t_request r[6];
+ t_request *p;
+ long  d[6];
+ int   i;
 
-	d[0] = 500; d[1] = 100; d[2] = 900; d[3] = 300; d[4] = 100; d[5] = 700;
-	heap_init(&h, 16, EDF);
-	i = 0;
-	while (i < 6)
-	{
-		r[i].coder_id = i;
-		r[i].seq = i;
-		r[i].deadline = d[i];
-		r[i].idx = -1;
-		heap_push(&h, &r[i]);
-		i++;
-	}
-	heap_remove(&h, &r[3]);
-	while ((p = heap_pop(&h)))
-		printf("id=%d deadline=%ld\n", p->coder_id, p->deadline);
-	heap_destroy(&h);
-	return (0);
+ d[0] = 500; d[1] = 100; d[2] = 900; d[3] = 300; d[4] = 100; d[5] = 700;
+ heap_init(&h, 16, EDF);
+ i = 0;
+ while (i < 6)
+ {
+  r[i].coder_id = i;
+  r[i].seq = i;
+  r[i].deadline = d[i];
+  r[i].idx = -1;
+  heap_push(&h, &r[i]);
+  i++;
+ }
+ heap_remove(&h, &r[3]);
+ while ((p = heap_pop(&h)))
+  printf("id=%d deadline=%ld\n", p->coder_id, p->deadline);
+ heap_destroy(&h);
+ return (0);
 }
 ```
 
@@ -674,7 +674,7 @@ int	main(void)
 
 Ten minutes here saves a night later. Delete the scratch file before
 committing — Norminette checks every `.c` in the folder, and two `main`
-functions will not link.
+functions will not link
 ---
 
 ## Module B
@@ -728,13 +728,13 @@ and the locks guarding them.
 ```c
 typedef struct s_sim
 {
-	long			start_ms;
-	int				stop;
-	long			seq_counter;
-	pthread_mutex_t	stop_lock;
-	pthread_mutex_t	seq_lock;
-	pthread_mutex_t	log_lock;
-}	t_sim;
+ long   start_ms;
+ int    stop;
+ long   seq_counter;
+ pthread_mutex_t stop_lock;
+ pthread_mutex_t seq_lock;
+ pthread_mutex_t log_lock;
+} t_sim;
 ```
 
 **RESULT** — appended below `t_heap`.
@@ -760,17 +760,17 @@ behind a coder printing a line.
 **ADD** — `time.c`:
 
 ```c
-long	now_ms(void)
+long now_ms(void)
 {
-	struct timeval	tv;
+ struct timeval tv;
 
-	gettimeofday(&tv, NULL);
-	return ((long)tv.tv_sec * 1000 + tv.tv_usec / 1000);
+ gettimeofday(&tv, NULL);
+ return ((long)tv.tv_sec * 1000 + tv.tv_usec / 1000);
 }
 
-long	elapsed(t_sim *sim)
+long elapsed(t_sim *sim)
 {
-	return (now_ms() - sim->start_ms);
+ return (now_ms() - sim->start_ms);
 }
 ```
 
@@ -805,24 +805,24 @@ each other in Module H, for a reason.
 **ADD**
 
 ```c
-int	sim_stopped(t_sim *sim)
+int sim_stopped(t_sim *sim)
 {
-	int	s;
+ int s;
 
-	pthread_mutex_lock(&sim->stop_lock);
-	s = sim->stop;
-	pthread_mutex_unlock(&sim->stop_lock);
-	return (s);
+ pthread_mutex_lock(&sim->stop_lock);
+ s = sim->stop;
+ pthread_mutex_unlock(&sim->stop_lock);
+ return (s);
 }
 
-long	next_seq(t_sim *sim)
+long next_seq(t_sim *sim)
 {
-	long	s;
+ long s;
 
-	pthread_mutex_lock(&sim->seq_lock);
-	s = sim->seq_counter++;
-	pthread_mutex_unlock(&sim->seq_lock);
-	return (s);
+ pthread_mutex_lock(&sim->seq_lock);
+ s = sim->seq_counter++;
+ pthread_mutex_unlock(&sim->seq_lock);
+ return (s);
 }
 ```
 
@@ -843,12 +843,12 @@ comparison chain in A.4 terminate.
 **ADD** — `log.c`:
 
 ```c
-void	log_state(t_coder *c, char *msg)
+void log_state(t_coder *c, char *msg)
 {
-	pthread_mutex_lock(&c->sim->log_lock);
-	if (!sim_stopped(c->sim))
-		printf("%ld %d %s\n", elapsed(c->sim), c->id, msg);
-	pthread_mutex_unlock(&c->sim->log_lock);
+ pthread_mutex_lock(&c->sim->log_lock);
+ if (!sim_stopped(c->sim))
+  printf("%ld %d %s\n", elapsed(c->sim), c->id, msg);
+ pthread_mutex_unlock(&c->sim->log_lock);
 }
 ```
 
@@ -929,11 +929,11 @@ This is not a defect; it is the topology. Module Z quantifies it.
 ```c
 typedef struct s_dongle
 {
-	int		id;
-	int		available;
-	long	available_at;
-	t_heap	queue;
-}	t_dongle;
+ int  id;
+ int  available;
+ long available_at;
+ t_heap queue;
+} t_dongle;
 ```
 
 **RESULT** — appended below `t_heap`, above `t_sim`.
@@ -961,8 +961,8 @@ the cooldown rule inexpressible.
 with forward typedefs at the top of the header:
 
 ```c
-typedef struct s_coder	t_coder;
-typedef struct s_sim	t_sim;
+typedef struct s_coder t_coder;
+typedef struct s_sim t_sim;
 ```
 
 and `t_sim`'s definition changes from `typedef struct s_sim {...} t_sim;`
@@ -971,15 +971,15 @@ to `struct s_sim { ... };`.
 ```c
 typedef struct s_coder
 {
-	int				id;
-	pthread_t		thread;
-	long			last_compile_start;
-	int				compiles_done;
-	pthread_mutex_t	state_lock;
-	t_dongle		*first;
-	t_dongle		*second;
-	t_sim			*sim;
-}	t_coder;
+ int    id;
+ pthread_t  thread;
+ long   last_compile_start;
+ int    compiles_done;
+ pthread_mutex_t state_lock;
+ t_dongle  *first;
+ t_dongle  *second;
+ t_sim   *sim;
+} t_coder;
 ```
 
 **RESULT** — the header now has all five types.
@@ -1028,22 +1028,22 @@ Field by field:
 ```c
 struct s_sim
 {
-	int				n_coders;
-	long			t_burnout;
-	long			t_compile;
-	long			t_debug;
-	long			t_refactor;
-	int				must_compile;
-	long			cooldown;
-	int				policy;
-	long			start_ms;
-	int				stop;
-	long			seq_counter;
-	pthread_mutex_t	stop_lock;
-	pthread_mutex_t	seq_lock;
-	pthread_mutex_t	log_lock;
-	t_dongle		*dongles;
-	t_coder			*coders;
+ int    n_coders;
+ long   t_burnout;
+ long   t_compile;
+ long   t_debug;
+ long   t_refactor;
+ int    must_compile;
+ long   cooldown;
+ int    policy;
+ long   start_ms;
+ int    stop;
+ long   seq_counter;
+ pthread_mutex_t stop_lock;
+ pthread_mutex_t seq_lock;
+ pthread_mutex_t log_lock;
+ t_dongle  *dongles;
+ t_coder   *coders;
 };
 ```
 
@@ -1060,14 +1060,14 @@ useful category to recognise, and a good answer when asked why
 **ADD** — to `time.c`, now that `t_coder` exists:
 
 ```c
-long	coder_deadline(t_coder *c)
+long coder_deadline(t_coder *c)
 {
-	long	d;
+ long d;
 
-	pthread_mutex_lock(&c->state_lock);
-	d = c->last_compile_start + c->sim->t_burnout;
-	pthread_mutex_unlock(&c->state_lock);
-	return (d);
+ pthread_mutex_lock(&c->state_lock);
+ d = c->last_compile_start + c->sim->t_burnout;
+ pthread_mutex_unlock(&c->state_lock);
+ return (d);
 }
 ```
 
@@ -1120,8 +1120,8 @@ one, which the rule forbids. So condition (4) cannot hold.
 **ADD** — to `t_dongle` in the header:
 
 ```c
-	pthread_mutex_t	lock;
-	pthread_cond_t	cond;
+ pthread_mutex_t lock;
+ pthread_cond_t cond;
 ```
 
 **RESULT** — in v1, each dongle owns its mutex, its condition variable
@@ -1155,23 +1155,23 @@ Three rules that follow, all of which this project depends on:
 **ADD** — `dongle_utils.c`:
 
 ```c
-void	ms_to_timespec(long target_ms, struct timespec *ts)
+void ms_to_timespec(long target_ms, struct timespec *ts)
 {
-	ts->tv_sec = target_ms / 1000;
-	ts->tv_nsec = (target_ms % 1000) * 1000000;
+ ts->tv_sec = target_ms / 1000;
+ ts->tv_nsec = (target_ms % 1000) * 1000000;
 }
 
-long	wake_time(t_dongle *d, long now)
+long wake_time(t_dongle *d, long now)
 {
-	if (d->available && d->available_at > now)
-		return (d->available_at);
-	return (now + 1);
+ if (d->available && d->available_at > now)
+  return (d->available_at);
+ return (now + 1);
 }
 
-int	can_take(t_dongle *d, t_request *req, long now)
+int can_take(t_dongle *d, t_request *req, long now)
 {
-	return (d->available && now >= d->available_at
-		&& heap_peek(&d->queue) == req);
+ return (d->available && now >= d->available_at
+  && heap_peek(&d->queue) == req);
 }
 ```
 
@@ -1190,27 +1190,27 @@ held by someone else and no cooldown deadline applies.
 **ADD** — `dongle.c`:
 
 ```c
-void	request_init(t_coder *c, t_request *req)
+void request_init(t_coder *c, t_request *req)
 {
-	req->coder_id = c->id;
-	req->seq = next_seq(c->sim);
-	req->deadline = coder_deadline(c);
-	req->idx = -1;
+ req->coder_id = c->id;
+ req->seq = next_seq(c->sim);
+ req->deadline = coder_deadline(c);
+ req->idx = -1;
 }
 
-int	wait_turn(t_coder *c, t_dongle *d, t_request *req)
+int wait_turn(t_coder *c, t_dongle *d, t_request *req)
 {
-	struct timespec	ts;
-	long			now;
+ struct timespec ts;
+ long   now;
 
-	now = now_ms();
-	while (!sim_stopped(c->sim) && !can_take(d, req, now))
-	{
-		ms_to_timespec(wake_time(d, now), &ts);
-		pthread_cond_timedwait(&d->cond, &d->lock, &ts);
-		now = now_ms();
-	}
-	return (!sim_stopped(c->sim));
+ now = now_ms();
+ while (!sim_stopped(c->sim) && !can_take(d, req, now))
+ {
+  ms_to_timespec(wake_time(d, now), &ts);
+  pthread_cond_timedwait(&d->cond, &d->lock, &ts);
+  now = now_ms();
+ }
+ return (!sim_stopped(c->sim));
 }
 ```
 
@@ -1243,34 +1243,34 @@ refactor breaks. Write it in a comment.
 **ADD**
 
 ```c
-int	dongle_acquire(t_coder *c, t_dongle *d)
+int dongle_acquire(t_coder *c, t_dongle *d)
 {
-	t_request	req;
+ t_request req;
 
-	request_init(c, &req);
-	pthread_mutex_lock(&d->lock);
-	heap_push(&d->queue, &req);
-	pthread_cond_broadcast(&d->cond);
-	if (!wait_turn(c, d, &req))
-	{
-		heap_remove(&d->queue, &req);
-		pthread_mutex_unlock(&d->lock);
-		return (0);
-	}
-	heap_pop(&d->queue);
-	d->available = 0;
-	pthread_mutex_unlock(&d->lock);
-	log_state(c, "has taken a dongle");
-	return (1);
+ request_init(c, &req);
+ pthread_mutex_lock(&d->lock);
+ heap_push(&d->queue, &req);
+ pthread_cond_broadcast(&d->cond);
+ if (!wait_turn(c, d, &req))
+ {
+  heap_remove(&d->queue, &req);
+  pthread_mutex_unlock(&d->lock);
+  return (0);
+ }
+ heap_pop(&d->queue);
+ d->available = 0;
+ pthread_mutex_unlock(&d->lock);
+ log_state(c, "has taken a dongle");
+ return (1);
 }
 
-void	dongle_release(t_dongle *d, t_sim *sim)
+void dongle_release(t_dongle *d, t_sim *sim)
 {
-	pthread_mutex_lock(&d->lock);
-	d->available = 1;
-	d->available_at = now_ms() + sim->cooldown;
-	pthread_cond_broadcast(&d->cond);
-	pthread_mutex_unlock(&d->lock);
+ pthread_mutex_lock(&d->lock);
+ d->available = 1;
+ d->available_at = now_ms() + sim->cooldown;
+ pthread_cond_broadcast(&d->cond);
+ pthread_mutex_unlock(&d->lock);
 }
 ```
 
@@ -1291,23 +1291,23 @@ exactly that case.
 **ADD** — in `init.c`:
 
 ```c
-void	assign_dongles(t_sim *sim, int i)
+void assign_dongles(t_sim *sim, int i)
 {
-	t_dongle	*left;
-	t_dongle	*right;
+ t_dongle *left;
+ t_dongle *right;
 
-	left = &sim->dongles[i];
-	right = &sim->dongles[(i + 1) % sim->n_coders];
-	if (left->id < right->id)
-	{
-		sim->coders[i].first = left;
-		sim->coders[i].second = right;
-	}
-	else
-	{
-		sim->coders[i].first = right;
-		sim->coders[i].second = left;
-	}
+ left = &sim->dongles[i];
+ right = &sim->dongles[(i + 1) % sim->n_coders];
+ if (left->id < right->id)
+ {
+  sim->coders[i].first = left;
+  sim->coders[i].second = right;
+ }
+ else
+ {
+  sim->coders[i].first = right;
+  sim->coders[i].second = left;
+ }
 }
 ```
 
@@ -1403,21 +1403,21 @@ blocking someone else.
 **ADD** — to `dongle_utils.c`:
 
 ```c
-long	pair_wake(t_coder *c, long now)
+long pair_wake(t_coder *c, long now)
 {
-	long	w1;
-	long	w2;
+ long w1;
+ long w2;
 
-	w1 = wake_time(c->first, now);
-	w2 = wake_time(c->second, now);
-	if (w1 < w2)
-		return (w1);
-	return (w2);
+ w1 = wake_time(c->first, now);
+ w2 = wake_time(c->second, now);
+ if (w1 < w2)
+  return (w1);
+ return (w2);
 }
 
-int	pair_ready(t_coder *c, t_request *r1, t_request *r2, long now)
+int pair_ready(t_coder *c, t_request *r1, t_request *r2, long now)
 {
-	return (can_take(c->first, r1, now) && can_take(c->second, r2, now));
+ return (can_take(c->first, r1, now) && can_take(c->second, r2, now));
 }
 ```
 
@@ -1430,60 +1430,60 @@ event is the first thing that could change the answer.
 **ADD** — replacing `wait_turn` and `dongle_acquire` in `dongle.c`:
 
 ```c
-int	wait_pair(t_coder *c, t_request *r1, t_request *r2)
+int wait_pair(t_coder *c, t_request *r1, t_request *r2)
 {
-	struct timespec	ts;
-	long			now;
+ struct timespec ts;
+ long   now;
 
-	now = now_ms();
-	while (!sim_stopped(c->sim) && !pair_ready(c, r1, r2, now))
-	{
-		ms_to_timespec(pair_wake(c, now), &ts);
-		pthread_mutex_unlock(&c->second->lock);
-		pthread_cond_timedwait(&c->first->cond, &c->first->lock, &ts);
-		pthread_mutex_lock(&c->second->lock);
-		now = now_ms();
-	}
-	return (!sim_stopped(c->sim));
+ now = now_ms();
+ while (!sim_stopped(c->sim) && !pair_ready(c, r1, r2, now))
+ {
+  ms_to_timespec(pair_wake(c, now), &ts);
+  pthread_mutex_unlock(&c->second->lock);
+  pthread_cond_timedwait(&c->first->cond, &c->first->lock, &ts);
+  pthread_mutex_lock(&c->second->lock);
+  now = now_ms();
+ }
+ return (!sim_stopped(c->sim));
 }
 
-int	acquire_pair(t_coder *c, t_request *r1, t_request *r2)
+int acquire_pair(t_coder *c, t_request *r1, t_request *r2)
 {
-	pthread_mutex_lock(&c->first->lock);
-	pthread_mutex_lock(&c->second->lock);
-	heap_push(&c->first->queue, r1);
-	heap_push(&c->second->queue, r2);
-	pthread_cond_broadcast(&c->first->cond);
-	pthread_cond_broadcast(&c->second->cond);
-	if (!wait_pair(c, r1, r2))
-	{
-		heap_remove(&c->first->queue, r1);
-		heap_remove(&c->second->queue, r2);
-		pthread_mutex_unlock(&c->second->lock);
-		pthread_mutex_unlock(&c->first->lock);
-		return (0);
-	}
-	heap_pop(&c->first->queue);
-	heap_pop(&c->second->queue);
-	c->first->available = 0;
-	c->second->available = 0;
-	pthread_mutex_unlock(&c->second->lock);
-	pthread_mutex_unlock(&c->first->lock);
-	return (1);
+ pthread_mutex_lock(&c->first->lock);
+ pthread_mutex_lock(&c->second->lock);
+ heap_push(&c->first->queue, r1);
+ heap_push(&c->second->queue, r2);
+ pthread_cond_broadcast(&c->first->cond);
+ pthread_cond_broadcast(&c->second->cond);
+ if (!wait_pair(c, r1, r2))
+ {
+  heap_remove(&c->first->queue, r1);
+  heap_remove(&c->second->queue, r2);
+  pthread_mutex_unlock(&c->second->lock);
+  pthread_mutex_unlock(&c->first->lock);
+  return (0);
+ }
+ heap_pop(&c->first->queue);
+ heap_pop(&c->second->queue);
+ c->first->available = 0;
+ c->second->available = 0;
+ pthread_mutex_unlock(&c->second->lock);
+ pthread_mutex_unlock(&c->first->lock);
+ return (1);
 }
 
-int	dongle_acquire(t_coder *c)
+int dongle_acquire(t_coder *c)
 {
-	t_request	r1;
-	t_request	r2;
+ t_request r1;
+ t_request r2;
 
-	request_init(c, &r1);
-	r2 = r1;
-	if (!acquire_pair(c, &r1, &r2))
-		return (0);
-	log_state(c, "has taken a dongle");
-	log_state(c, "has taken a dongle");
-	return (1);
+ request_init(c, &r1);
+ r2 = r1;
+ if (!acquire_pair(c, &r1, &r2))
+  return (0);
+ log_state(c, "has taken a dongle");
+ log_state(c, "has taken a dongle");
+ return (1);
 }
 ```
 
@@ -1595,8 +1595,8 @@ competitor's pair state.
 **ADD** — to `struct s_sim` in the header:
 
 ```c
-	pthread_mutex_t	arb_lock;
-	pthread_cond_t	arb_cond;
+ pthread_mutex_t arb_lock;
+ pthread_cond_t arb_cond;
 ```
 
 **REMOVE** — from `t_dongle`: its `lock` and `cond`. The struct returns
@@ -1605,11 +1605,11 @@ to its Module C form:
 ```c
 typedef struct s_dongle
 {
-	int		id;
-	int		available;
-	long	available_at;
-	t_heap	queue;
-}	t_dongle;
+ int  id;
+ int  available;
+ long available_at;
+ t_heap queue;
+} t_dongle;
 ```
 
 **RESULT** — per-dongle *state* stays distinct. Only the **decision** is
@@ -1648,7 +1648,7 @@ it to the coder's two dongles would mean indexing back into
 **ADD** — a direct pointer:
 
 ```c
-	t_coder	*owner;
+ t_coder *owner;
 ```
 
 **RESULT**
@@ -1656,12 +1656,12 @@ it to the coder's two dongles would mean indexing back into
 ```c
 typedef struct s_request
 {
-	int		coder_id;
-	long	deadline;
-	long	seq;
-	int		idx;
-	t_coder	*owner;
-}	t_request;
+ int  coder_id;
+ long deadline;
+ long seq;
+ int  idx;
+ t_coder *owner;
+} t_request;
 ```
 
 This is why `t_coder` is forward-typedef'd at the top of the header:
@@ -1672,14 +1672,14 @@ This is why `t_coder` is forward-typedef'd at the top of the header:
 **ADD** — in `dongle_utils.c`, replacing `can_take` and `pair_ready`:
 
 ```c
-int	dongle_free(t_dongle *d, long now)
+int dongle_free(t_dongle *d, long now)
 {
-	return (d->available && now >= d->available_at);
+ return (d->available && now >= d->available_at);
 }
 
-int	pair_free(t_coder *c, long now)
+int pair_free(t_coder *c, long now)
 {
-	return (dongle_free(c->first, now) && dongle_free(c->second, now));
+ return (dongle_free(c->first, now) && dongle_free(c->second, now));
 }
 ```
 
@@ -1695,28 +1695,28 @@ makes both testable in isolation.
 **ADD** — a new file, `arb.c`:
 
 ```c
-int	is_best(t_heap *h, t_request *req, long now)
+int is_best(t_heap *h, t_request *req, long now)
 {
-	int	i;
+ int i;
 
-	i = 0;
-	while (i < h->size)
-	{
-		if (h->items[i] != req
-			&& heap_less(h->items[i], req, h->policy)
-			&& pair_free(h->items[i]->owner, now))
-			return (0);
-		i++;
-	}
-	return (1);
+ i = 0;
+ while (i < h->size)
+ {
+  if (h->items[i] != req
+   && heap_less(h->items[i], req, h->policy)
+   && pair_free(h->items[i]->owner, now))
+   return (0);
+  i++;
+ }
+ return (1);
 }
 
-int	can_take_pair(t_coder *c, t_request *r1, t_request *r2, long now)
+int can_take_pair(t_coder *c, t_request *r1, t_request *r2, long now)
 {
-	if (!pair_free(c, now))
-		return (0);
-	return (is_best(&c->first->queue, r1, now)
-		&& is_best(&c->second->queue, r2, now));
+ if (!pair_free(c, now))
+  return (0);
+ return (is_best(&c->first->queue, r1, now)
+  && is_best(&c->second->queue, r2, now));
 }
 ```
 
@@ -1760,71 +1760,71 @@ minimum" may not exist and the proof does not close.
 **ADD** — `dongle.c` in its final form:
 
 ```c
-void	request_init(t_coder *c, t_request *req)
+void request_init(t_coder *c, t_request *req)
 {
-	req->coder_id = c->id;
-	req->seq = next_seq(c->sim);
-	req->deadline = coder_deadline(c);
-	req->owner = c;
-	req->idx = -1;
+ req->coder_id = c->id;
+ req->seq = next_seq(c->sim);
+ req->deadline = coder_deadline(c);
+ req->owner = c;
+ req->idx = -1;
 }
 
-int	wait_pair(t_coder *c, t_request *r1, t_request *r2)
+int wait_pair(t_coder *c, t_request *r1, t_request *r2)
 {
-	struct timespec	ts;
-	long			now;
+ struct timespec ts;
+ long   now;
 
-	now = now_ms();
-	while (!sim_stopped(c->sim) && !can_take_pair(c, r1, r2, now))
-	{
-		ms_to_timespec(pair_wake(c, now), &ts);
-		pthread_cond_timedwait(&c->sim->arb_cond, &c->sim->arb_lock, &ts);
-		now = now_ms();
-	}
-	return (!sim_stopped(c->sim));
+ now = now_ms();
+ while (!sim_stopped(c->sim) && !can_take_pair(c, r1, r2, now))
+ {
+  ms_to_timespec(pair_wake(c, now), &ts);
+  pthread_cond_timedwait(&c->sim->arb_cond, &c->sim->arb_lock, &ts);
+  now = now_ms();
+ }
+ return (!sim_stopped(c->sim));
 }
 
-int	acquire_pair(t_coder *c, t_request *r1, t_request *r2)
+int acquire_pair(t_coder *c, t_request *r1, t_request *r2)
 {
-	int	ok;
+ int ok;
 
-	pthread_mutex_lock(&c->sim->arb_lock);
-	heap_push(&c->first->queue, r1);
-	heap_push(&c->second->queue, r2);
-	pthread_cond_broadcast(&c->sim->arb_cond);
-	ok = wait_pair(c, r1, r2);
-	heap_remove(&c->first->queue, r1);
-	heap_remove(&c->second->queue, r2);
-	if (ok)
-	{
-		c->first->available = 0;
-		c->second->available = 0;
-	}
-	pthread_mutex_unlock(&c->sim->arb_lock);
-	return (ok);
+ pthread_mutex_lock(&c->sim->arb_lock);
+ heap_push(&c->first->queue, r1);
+ heap_push(&c->second->queue, r2);
+ pthread_cond_broadcast(&c->sim->arb_cond);
+ ok = wait_pair(c, r1, r2);
+ heap_remove(&c->first->queue, r1);
+ heap_remove(&c->second->queue, r2);
+ if (ok)
+ {
+  c->first->available = 0;
+  c->second->available = 0;
+ }
+ pthread_mutex_unlock(&c->sim->arb_lock);
+ return (ok);
 }
 
-int	dongle_acquire(t_coder *c)
+int dongle_acquire(t_coder *c)
 {
-	t_request	r1;
-	t_request	r2;
+ t_request r1;
+ t_request r2;
 
-	request_init(c, &r1);
-	r2 = r1;
-	if (!acquire_pair(c, &r1, &r2))
-		return (0);
-	log_state(c, "has taken a dongle");
-	log_state(c, "has taken a dongle");
-	return (1);
+ request_init(c, &r1);
+ r2 = r1;
+ if (!acquire_pair(c, &r1, &r2))
+  return (0);
+ log_state(c, "has taken a dongle");
+ log_state(c, "has taken a dongle");
+ return (1);
 }
 
-void	dongle_release(t_dongle *d, t_sim *sim)
+void dongle_release(t_dongle *d, t_sim *sim)
 {
-	pthread_mutex_lock(&sim->arb_lock);
-	d->available = 1;
-	d->available_at = now_ms() + sim->cooldown;
-	pthread_cond_broadcast(&sim->arb_cond);
-	pthread_mutex_unlock(&sim->arb_lock);
+ pthread_mutex_lock(&sim->arb_lock);
+ d->available = 1;
+ d->available_at = now_ms() + sim->cooldown;
+ pthread_cond_broadcast(&sim->arb_cond);
+ pthread_mutex_unlock(&sim->arb_lock);
 }
 ```
 
@@ -1893,17 +1893,17 @@ measurement; the timestamps are not.
 **ADD** — `coder.c`:
 
 ```c
-void	precise_sleep(t_sim *sim, long ms)
+void precise_sleep(t_sim *sim, long ms)
 {
-	long	end;
+ long end;
 
-	end = now_ms() + ms;
-	while (now_ms() < end)
-	{
-		if (sim_stopped(sim))
-			return ;
-		usleep(200);
-	}
+ end = now_ms() + ms;
+ while (now_ms() < end)
+ {
+  if (sim_stopped(sim))
+   return ;
+  usleep(200);
+ }
 }
 ```
 
@@ -1923,21 +1923,21 @@ bounded latency.
 **ADD**
 
 ```c
-int	do_compile(t_coder *c)
+int do_compile(t_coder *c)
 {
-	if (!dongle_acquire(c))
-		return (0);
-	pthread_mutex_lock(&c->state_lock);
-	c->last_compile_start = now_ms();
-	pthread_mutex_unlock(&c->state_lock);
-	log_state(c, "is compiling");
-	precise_sleep(c->sim, c->sim->t_compile);
-	dongle_release(c->first, c->sim);
-	dongle_release(c->second, c->sim);
-	pthread_mutex_lock(&c->state_lock);
-	c->compiles_done++;
-	pthread_mutex_unlock(&c->state_lock);
-	return (1);
+ if (!dongle_acquire(c))
+  return (0);
+ pthread_mutex_lock(&c->state_lock);
+ c->last_compile_start = now_ms();
+ pthread_mutex_unlock(&c->state_lock);
+ log_state(c, "is compiling");
+ precise_sleep(c->sim, c->sim->t_compile);
+ dongle_release(c->first, c->sim);
+ dongle_release(c->second, c->sim);
+ pthread_mutex_lock(&c->state_lock);
+ c->compiles_done++;
+ pthread_mutex_unlock(&c->state_lock);
+ return (1);
 }
 ```
 
@@ -1959,20 +1959,20 @@ The ordering is deliberate:
 **ADD**
 
 ```c
-void	take_single(t_coder *c)
+void take_single(t_coder *c)
 {
-	pthread_mutex_lock(&c->sim->arb_lock);
-	c->first->available = 0;
-	pthread_mutex_unlock(&c->sim->arb_lock);
-	log_state(c, "has taken a dongle");
+ pthread_mutex_lock(&c->sim->arb_lock);
+ c->first->available = 0;
+ pthread_mutex_unlock(&c->sim->arb_lock);
+ log_state(c, "has taken a dongle");
 }
 
-void	*lone_coder(t_coder *c)
+void *lone_coder(t_coder *c)
 {
-	take_single(c);
-	while (!sim_stopped(c->sim))
-		usleep(200);
-	return (NULL);
+ take_single(c);
+ while (!sim_stopped(c->sim))
+  usleep(200);
+ return (NULL);
 }
 ```
 
@@ -1998,23 +1998,23 @@ first because it is the one people forget.
 **ADD**
 
 ```c
-void	*coder_routine(void *arg)
+void *coder_routine(void *arg)
 {
-	t_coder	*c;
+ t_coder *c;
 
-	c = (t_coder *)arg;
-	if (c->sim->n_coders == 1)
-		return (lone_coder(c));
-	while (!sim_stopped(c->sim))
-	{
-		if (!do_compile(c))
-			break ;
-		log_state(c, "is debugging");
-		precise_sleep(c->sim, c->sim->t_debug);
-		log_state(c, "is refactoring");
-		precise_sleep(c->sim, c->sim->t_refactor);
-	}
-	return (NULL);
+ c = (t_coder *)arg;
+ if (c->sim->n_coders == 1)
+  return (lone_coder(c));
+ while (!sim_stopped(c->sim))
+ {
+  if (!do_compile(c))
+   break ;
+  log_state(c, "is debugging");
+  precise_sleep(c->sim, c->sim->t_debug);
+  log_state(c, "is refactoring");
+  precise_sleep(c->sim, c->sim->t_refactor);
+ }
+ return (NULL);
 }
 ```
 
@@ -2038,14 +2038,14 @@ That is a number, so expect it to be measured.
 **ADD** — `monitor.c`:
 
 ```c
-void	stop_sim(t_sim *sim)
+void stop_sim(t_sim *sim)
 {
-	pthread_mutex_lock(&sim->stop_lock);
-	sim->stop = 1;
-	pthread_mutex_unlock(&sim->stop_lock);
-	pthread_mutex_lock(&sim->arb_lock);
-	pthread_cond_broadcast(&sim->arb_cond);
-	pthread_mutex_unlock(&sim->arb_lock);
+ pthread_mutex_lock(&sim->stop_lock);
+ sim->stop = 1;
+ pthread_mutex_unlock(&sim->stop_lock);
+ pthread_mutex_lock(&sim->arb_lock);
+ pthread_cond_broadcast(&sim->arb_cond);
+ pthread_mutex_unlock(&sim->arb_lock);
 }
 ```
 
@@ -2068,22 +2068,22 @@ parked in `pthread_cond_timedwait` until their next timeout, and
 **ADD**
 
 ```c
-int	check_burnout(t_sim *sim, int i)
+int check_burnout(t_sim *sim, int i)
 {
-	long	last;
-	long	now;
+ long last;
+ long now;
 
-	pthread_mutex_lock(&sim->coders[i].state_lock);
-	last = sim->coders[i].last_compile_start;
-	pthread_mutex_unlock(&sim->coders[i].state_lock);
-	now = now_ms();
-	if (now - last <= sim->t_burnout)
-		return (0);
-	pthread_mutex_lock(&sim->log_lock);
-	printf("%ld %d burned out\n", now - sim->start_ms, sim->coders[i].id);
-	pthread_mutex_unlock(&sim->log_lock);
-	stop_sim(sim);
-	return (1);
+ pthread_mutex_lock(&sim->coders[i].state_lock);
+ last = sim->coders[i].last_compile_start;
+ pthread_mutex_unlock(&sim->coders[i].state_lock);
+ now = now_ms();
+ if (now - last <= sim->t_burnout)
+  return (0);
+ pthread_mutex_lock(&sim->log_lock);
+ printf("%ld %d burned out\n", now - sim->start_ms, sim->coders[i].id);
+ pthread_mutex_unlock(&sim->log_lock);
+ stop_sim(sim);
+ return (1);
 }
 ```
 
@@ -2109,24 +2109,24 @@ the boundary case in Step Z.5.
 **ADD**
 
 ```c
-int	all_done(t_sim *sim)
+int all_done(t_sim *sim)
 {
-	int	i;
-	int	done;
+ int i;
+ int done;
 
-	if (sim->must_compile <= 0)
-		return (0);
-	i = 0;
-	while (i < sim->n_coders)
-	{
-		pthread_mutex_lock(&sim->coders[i].state_lock);
-		done = sim->coders[i].compiles_done;
-		pthread_mutex_unlock(&sim->coders[i].state_lock);
-		if (done < sim->must_compile)
-			return (0);
-		i++;
-	}
-	return (1);
+ if (sim->must_compile <= 0)
+  return (0);
+ i = 0;
+ while (i < sim->n_coders)
+ {
+  pthread_mutex_lock(&sim->coders[i].state_lock);
+  done = sim->coders[i].compiles_done;
+  pthread_mutex_unlock(&sim->coders[i].state_lock);
+  if (done < sim->must_compile)
+   return (0);
+  i++;
+ }
+ return (1);
 }
 ```
 
@@ -2154,39 +2154,39 @@ The next target was already fixed and does not move.
 **ADD**
 
 ```c
-void	monitor_wait(t_sim *sim, long *next)
+void monitor_wait(t_sim *sim, long *next)
 {
-	struct timespec	ts;
+ struct timespec ts;
 
-	*next += 1;
-	ms_to_timespec(*next, &ts);
-	pthread_mutex_lock(&sim->arb_lock);
-	pthread_cond_timedwait(&sim->arb_cond, &sim->arb_lock, &ts);
-	pthread_mutex_unlock(&sim->arb_lock);
+ *next += 1;
+ ms_to_timespec(*next, &ts);
+ pthread_mutex_lock(&sim->arb_lock);
+ pthread_cond_timedwait(&sim->arb_cond, &sim->arb_lock, &ts);
+ pthread_mutex_unlock(&sim->arb_lock);
 }
 
-void	*monitor_routine(void *arg)
+void *monitor_routine(void *arg)
 {
-	t_sim	*sim;
-	int		i;
-	long	next;
+ t_sim *sim;
+ int  i;
+ long next;
 
-	sim = (t_sim *)arg;
-	next = now_ms();
-	while (!sim_stopped(sim))
-	{
-		i = 0;
-		while (i < sim->n_coders)
-		{
-			if (check_burnout(sim, i))
-				return (NULL);
-			i++;
-		}
-		if (all_done(sim))
-			return (stop_sim(sim), NULL);
-		monitor_wait(sim, &next);
-	}
-	return (NULL);
+ sim = (t_sim *)arg;
+ next = now_ms();
+ while (!sim_stopped(sim))
+ {
+  i = 0;
+  while (i < sim->n_coders)
+  {
+   if (check_burnout(sim, i))
+    return (NULL);
+   i++;
+  }
+  if (all_done(sim))
+   return (stop_sim(sim), NULL);
+  monitor_wait(sim, &next);
+ }
+ return (NULL);
 }
 ```
 
@@ -2215,7 +2215,7 @@ The temptation is to start changing the monitor. **Measure first.** Four
 rounds of instrumentation, each answering one question:
 
 | question | instrument | answer |
-|---|---|---|
+| --- | --- | --- |
 | Is the loop late? | interval between iterations | Yes — 130–240 ms gaps, each late burnout ending as a gap ended |
 | Is it blocked on a mutex? | time each `check_burnout` and `all_done` | **Zero** slow calls. Mutexes exonerated |
 | Is it the sleep primitive? | time the sleep itself | `usleep(100)` returning after 724 ms. Swapping to `cond_timedwait` changed nothing |
@@ -2261,34 +2261,34 @@ Mechanical, with three details that bite.
 **ADD**
 
 ```c
-int	usage(void)
+int usage(void)
 {
-	fprintf(stderr, "usage: ./codexion n_coders time_to_burnout ");
-	fprintf(stderr, "time_to_compile time_to_debug time_to_refactor ");
-	fprintf(stderr, "n_compiles dongle_cooldown [fifo|edf]\n");
-	return (0);
+ fprintf(stderr, "usage: ./codexion n_coders time_to_burnout ");
+ fprintf(stderr, "time_to_compile time_to_debug time_to_refactor ");
+ fprintf(stderr, "n_compiles dongle_cooldown [fifo|edf]\n");
+ return (0);
 }
 
-int	parse_long(char *s, long *out)
+int parse_long(char *s, long *out)
 {
-	long	v;
-	int		i;
+ long v;
+ int  i;
 
-	v = 0;
-	i = 0;
-	if (!s[0])
-		return (0);
-	while (s[i])
-	{
-		if (s[i] < '0' || s[i] > '9')
-			return (0);
-		v = v * 10 + (s[i] - '0');
-		if (v > 2147483647)
-			return (0);
-		i++;
-	}
-	*out = v;
-	return (1);
+ v = 0;
+ i = 0;
+ if (!s[0])
+  return (0);
+ while (s[i])
+ {
+  if (s[i] < '0' || s[i] > '9')
+   return (0);
+  v = v * 10 + (s[i] - '0');
+  if (v > 2147483647)
+   return (0);
+  i++;
+ }
+ *out = v;
+ return (1);
 }
 ```
 
@@ -2306,113 +2306,113 @@ print and fail in one expression.
 **ADD**
 
 ```c
-int	parse_policy(t_sim *sim, char *s)
+int parse_policy(t_sim *sim, char *s)
 {
-	if (strcmp(s, "fifo") == 0)
-	{
-		sim->policy = FIFO;
-		return (1);
-	}
-	if (strcmp(s, "edf") == 0)
-	{
-		sim->policy = EDF;
-		return (1);
-	}
-	return (0);
+ if (strcmp(s, "fifo") == 0)
+ {
+  sim->policy = FIFO;
+  return (1);
+ }
+ if (strcmp(s, "edf") == 0)
+ {
+  sim->policy = EDF;
+  return (1);
+ }
+ return (0);
 }
 
-int	parse_times(t_sim *sim, char **av)
+int parse_times(t_sim *sim, char **av)
 {
-	if (!parse_long(av[2], &sim->t_burnout)
-		|| !parse_long(av[3], &sim->t_compile)
-		|| !parse_long(av[4], &sim->t_debug)
-		|| !parse_long(av[5], &sim->t_refactor)
-		|| !parse_long(av[7], &sim->cooldown))
-		return (0);
-	return (sim->t_burnout > 0);
+ if (!parse_long(av[2], &sim->t_burnout)
+  || !parse_long(av[3], &sim->t_compile)
+  || !parse_long(av[4], &sim->t_debug)
+  || !parse_long(av[5], &sim->t_refactor)
+  || !parse_long(av[7], &sim->cooldown))
+  return (0);
+ return (sim->t_burnout > 0);
 }
 
-int	parse_args(t_sim *sim, int ac, char **av)
+int parse_args(t_sim *sim, int ac, char **av)
 {
-	long	n;
-	long	m;
+ long n;
+ long m;
 
-	if (ac != 9)
-		return (usage());
-	if (!parse_long(av[1], &n) || n < 1 || n > 500)
-		return (usage());
-	if (!parse_times(sim, av))
-		return (usage());
-	if (!parse_long(av[6], &m) || m < 1)
-		return (usage());
-	if (!parse_policy(sim, av[8]))
-		return (usage());
-	sim->n_coders = (int)n;
-	sim->must_compile = (int)m;
-	return (1);
+ if (ac != 9)
+  return (usage());
+ if (!parse_long(av[1], &n) || n < 1 || n > 500)
+  return (usage());
+ if (!parse_times(sim, av))
+  return (usage());
+ if (!parse_long(av[6], &m) || m < 1)
+  return (usage());
+ if (!parse_policy(sim, av[8]))
+  return (usage());
+ sim->n_coders = (int)n;
+ sim->must_compile = (int)m;
+ return (1);
 }
 ```
 
 **RESULT** — `parse.c` complete at five functions. `strcmp` is exact, so
-`FIFO`, `fifo ` and `f` are all rejected, as the subject requires.
+`FIFO`, `fifo` and `f` are all rejected, as the subject requires.
 
 ### I.2 — init.c
 
 **ADD**
 
 ```c
-int	init_dongles(t_sim *sim)
+int init_dongles(t_sim *sim)
 {
-	int	i;
+ int i;
 
-	sim->dongles = malloc(sizeof(t_dongle) * sim->n_coders);
-	if (!sim->dongles)
-		return (0);
-	memset(sim->dongles, 0, sizeof(t_dongle) * sim->n_coders);
-	i = 0;
-	while (i < sim->n_coders)
-	{
-		sim->dongles[i].id = i;
-		sim->dongles[i].available = 1;
-		if (!heap_init(&sim->dongles[i].queue, sim->n_coders, sim->policy))
-			return (0);
-		i++;
-	}
-	return (1);
+ sim->dongles = malloc(sizeof(t_dongle) * sim->n_coders);
+ if (!sim->dongles)
+  return (0);
+ memset(sim->dongles, 0, sizeof(t_dongle) * sim->n_coders);
+ i = 0;
+ while (i < sim->n_coders)
+ {
+  sim->dongles[i].id = i;
+  sim->dongles[i].available = 1;
+  if (!heap_init(&sim->dongles[i].queue, sim->n_coders, sim->policy))
+   return (0);
+  i++;
+ }
+ return (1);
 }
 
-int	init_coders(t_sim *sim)
+int init_coders(t_sim *sim)
 {
-	int	i;
+ int i;
 
-	sim->coders = malloc(sizeof(t_coder) * sim->n_coders);
-	if (!sim->coders)
-		return (0);
-	memset(sim->coders, 0, sizeof(t_coder) * sim->n_coders);
-	i = 0;
-	while (i < sim->n_coders)
-	{
-		sim->coders[i].id = i + 1;
-		sim->coders[i].sim = sim;
-		pthread_mutex_init(&sim->coders[i].state_lock, NULL);
-		assign_dongles(sim, i);
-		i++;
-	}
-	return (1);
+ sim->coders = malloc(sizeof(t_coder) * sim->n_coders);
+ if (!sim->coders)
+  return (0);
+ memset(sim->coders, 0, sizeof(t_coder) * sim->n_coders);
+ i = 0;
+ while (i < sim->n_coders)
+ {
+  sim->coders[i].id = i + 1;
+  sim->coders[i].sim = sim;
+  pthread_mutex_init(&sim->coders[i].state_lock, NULL);
+  assign_dongles(sim, i);
+  i++;
+ }
+ return (1);
 }
 
-int	init_sim(t_sim *sim)
+int init_sim(t_sim *sim)
 {
-	pthread_mutex_init(&sim->stop_lock, NULL);
-	pthread_mutex_init(&sim->seq_lock, NULL);
-	pthread_mutex_init(&sim->log_lock, NULL);
-	pthread_mutex_init(&sim->arb_lock, NULL);
-	pthread_cond_init(&sim->arb_cond, NULL);
-	if (!init_dongles(sim))
-		return (0);
-	if (!init_coders(sim))
-		return (0);
-	return (1);
+ pthread_mutex_init(&sim->stop_lock, NULL);
+ pthread_mutex_init(&sim->seq_lock, NULL);
+ pthread_mutex_init(&sim->log_lock, NULL);
+ pthread_mutex_init(&sim->arb_lock, NULL);
+ pthread_cond_init(&sim->arb_cond, NULL);
+ if (!init_dongles(sim))
+  return (0);
+ if (!init_coders(sim))
+  return (0);
+ return (1);
 }
 ```
 
@@ -2436,60 +2436,60 @@ access uses `i`.
 **ADD**
 
 ```c
-void	prime_deadlines(t_sim *sim)
+void prime_deadlines(t_sim *sim)
 {
-	int	i;
+ int i;
 
-	sim->start_ms = now_ms();
-	i = 0;
-	while (i < sim->n_coders)
-	{
-		sim->coders[i].last_compile_start = sim->start_ms;
-		i++;
-	}
+ sim->start_ms = now_ms();
+ i = 0;
+ while (i < sim->n_coders)
+ {
+  sim->coders[i].last_compile_start = sim->start_ms;
+  i++;
+ }
 }
 
-int	start_coders(t_sim *sim)
+int start_coders(t_sim *sim)
 {
-	int	i;
+ int i;
 
-	i = 0;
-	while (i < sim->n_coders)
-	{
-		if (pthread_create(&sim->coders[i].thread, NULL,
-				coder_routine, &sim->coders[i]) != 0)
-			return (i);
-		i++;
-	}
-	return (i);
+ i = 0;
+ while (i < sim->n_coders)
+ {
+  if (pthread_create(&sim->coders[i].thread, NULL,
+    coder_routine, &sim->coders[i]) != 0)
+   return (i);
+  i++;
+ }
+ return (i);
 }
 
-void	join_coders(t_sim *sim, int count)
+void join_coders(t_sim *sim, int count)
 {
-	int	i;
+ int i;
 
-	i = 0;
-	while (i < count)
-	{
-		pthread_join(sim->coders[i].thread, NULL);
-		i++;
-	}
+ i = 0;
+ while (i < count)
+ {
+  pthread_join(sim->coders[i].thread, NULL);
+  i++;
+ }
 }
 
-int	run_sim(t_sim *sim)
+int run_sim(t_sim *sim)
 {
-	pthread_t	monitor;
-	int			started;
+ pthread_t monitor;
+ int   started;
 
-	prime_deadlines(sim);
-	if (pthread_create(&monitor, NULL, monitor_routine, sim) != 0)
-		return (0);
-	started = start_coders(sim);
-	if (started < sim->n_coders)
-		stop_sim(sim);
-	pthread_join(monitor, NULL);
-	join_coders(sim, started);
-	return (1);
+ prime_deadlines(sim);
+ if (pthread_create(&monitor, NULL, monitor_routine, sim) != 0)
+  return (0);
+ started = start_coders(sim);
+ if (started < sim->n_coders)
+  stop_sim(sim);
+ pthread_join(monitor, NULL);
+ join_coders(sim, started);
+ return (1);
 }
 ```
 
@@ -2511,66 +2511,66 @@ through rather than assuming `n_coders`.
 **ADD**
 
 ```c
-void	cleanup_dongles(t_sim *sim)
+void cleanup_dongles(t_sim *sim)
 {
-	int	i;
+ int i;
 
-	if (!sim->dongles)
-		return ;
-	i = 0;
-	while (i < sim->n_coders)
-	{
-		heap_destroy(&sim->dongles[i].queue);
-		i++;
-	}
-	free(sim->dongles);
-	sim->dongles = NULL;
+ if (!sim->dongles)
+  return ;
+ i = 0;
+ while (i < sim->n_coders)
+ {
+  heap_destroy(&sim->dongles[i].queue);
+  i++;
+ }
+ free(sim->dongles);
+ sim->dongles = NULL;
 }
 
-void	cleanup_coders(t_sim *sim)
+void cleanup_coders(t_sim *sim)
 {
-	int	i;
+ int i;
 
-	if (!sim->coders)
-		return ;
-	i = 0;
-	while (i < sim->n_coders)
-	{
-		pthread_mutex_destroy(&sim->coders[i].state_lock);
-		i++;
-	}
-	free(sim->coders);
-	sim->coders = NULL;
+ if (!sim->coders)
+  return ;
+ i = 0;
+ while (i < sim->n_coders)
+ {
+  pthread_mutex_destroy(&sim->coders[i].state_lock);
+  i++;
+ }
+ free(sim->coders);
+ sim->coders = NULL;
 }
 
-void	cleanup_sim(t_sim *sim)
+void cleanup_sim(t_sim *sim)
 {
-	cleanup_dongles(sim);
-	cleanup_coders(sim);
-	pthread_mutex_destroy(&sim->stop_lock);
-	pthread_mutex_destroy(&sim->seq_lock);
-	pthread_mutex_destroy(&sim->log_lock);
-	pthread_mutex_destroy(&sim->arb_lock);
-	pthread_cond_destroy(&sim->arb_cond);
+ cleanup_dongles(sim);
+ cleanup_coders(sim);
+ pthread_mutex_destroy(&sim->stop_lock);
+ pthread_mutex_destroy(&sim->seq_lock);
+ pthread_mutex_destroy(&sim->log_lock);
+ pthread_mutex_destroy(&sim->arb_lock);
+ pthread_cond_destroy(&sim->arb_cond);
 }
 ```
 
 ```c
-int	main(int ac, char **av)
+int main(int ac, char **av)
 {
-	t_sim	sim;
+ t_sim sim;
 
-	memset(&sim, 0, sizeof(t_sim));
-	if (!parse_args(&sim, ac, av))
-		return (1);
-	if (!init_sim(&sim))
-	{
-		cleanup_sim(&sim);
-		return (1);
-	}
-	run_sim(&sim);
-	cleanup_sim(&sim);
-	return (0);
+ memset(&sim, 0, sizeof(t_sim));
+ if (!parse_args(&sim, ac, av))
+  return (1);
+ if (!init_sim(&sim))
+ {
+  cleanup_sim(&sim);
+  return (1);
+ }
+ run_sim(&sim);
+ cleanup_sim(&sim);
+ return (0);
 }
 ```
 
@@ -2671,7 +2671,7 @@ Measured against `4 800 200 200 200 3 <cd> fifo`, watching when coder 1
 starts each compile:
 
 | cooldown | predicted period | observed starts | outcome |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 0 | 600 ms | 1, 601, 1201 | survives |
 | 100 | 600 ms | 2, 603, 1203 | survives |
 | 200 | **800 ms** | 3, 803, 1603 | **boundary — either way** |
@@ -2867,7 +2867,7 @@ project — the failures are the content.
 ### Pitfalls and how to read the error
 
 | symptom | cause | fix |
-|---|---|---|
+| --- | --- | --- |
 | `unknown type name 't_heap'` | type used by value before definition | define `t_heap` above `t_dongle`; forward-typedef only pointers |
 | `multiple definition of 'now_ms'` | function *body* in the header | braces in `.c`, semicolons in `.h` |
 | `implicit declaration of 'heap_init'` | `.c` missing `#include "codexion.h"` | every `.c` includes it |

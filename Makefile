@@ -29,7 +29,7 @@ HDRS = codexion.h
 OBJS = $(SRCS:.c=.o)
 
 CC = cc
-CFLAGS = -Wall -Wextra -Werror -pthread
+CFLAGS = -Wall -Wextra -Werror -pthread -O3 -march=native -flto
 
 all: $(NAME)
 
